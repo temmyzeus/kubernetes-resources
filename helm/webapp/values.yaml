@@ -1,0 +1,4 @@
+appName: "webapp"
+replicas: 5
+service:
+  name: "webapp"
