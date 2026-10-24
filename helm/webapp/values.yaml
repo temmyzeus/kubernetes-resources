@@ -1,4 +1,12 @@
-appName: "webapp"
-replicas: 5
-service:
-  name: "webapp"
+appName: new-webapp
+
+namespace: learn-helm
+
+configmap:
+  name: myconfigmapv1.0
+  data:
+    CUSTOM_HEADER: "Customized with a New configmap!"
+
+image:
+  name: devopsjourney1/mywebapp
+  tag: latest
