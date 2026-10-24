@@ -1,0 +1,7 @@
+Thank you for installing {{ .Chart.Name }}
+
+Chart Release: {{ .Release.Name }}
+
+Accessing the application:
+servicename=$(kubectl get service -l "app={{ .Values.appName }}" -n {{ .Values.namespace }} -o jsonpath="{.items[0].metadata.name}")
+kubectl port-forward service/${servicename} -n {{ .Values.namespace }} 30765:80
