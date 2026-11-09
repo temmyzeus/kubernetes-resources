@@ -1,0 +1,106 @@
+- The replicaset ensures a pre-defined number of pods are running at all times in the cluster, ensuring **High Availability**.
+- It helps with load sharing and scaling up or down depending on traffic.
+
+* The Scheduler decides which node a pod is assigned 
+
+Replicaset is operates on a cluster level, because pods in a replicaset are distributed across multiple nodes in the cluster.
+
+
+spec.selector.matchLabels & metadata.labels need to match
+
+```bash
+kubectl create -f replicaset.yaml
+kubectl get replicaset
+```
+
+# Volumes
+Pods are **Ephmeral** in nature and design.
+To persist data even after a pod is deleted or goes down, we need to use **Volumes**. **Volumes** allow to store and share data across multiple **containers** within the pod.
+> Pod volumes are mouted to a path on the container's filesystem.
+
+## Where does Volumes actually reside?
+The volume storage location depends on the volume type:
+1. A **empty directory** or a **specific directory** existing inside the node filesystem.
+2. A single file
+3. AN Externsal EBS volume attached to the node
+4. NFS(network File System) attached to the node
+5. Kubernetes objects like `ConfigMap` and `Secret`.
+
+> A pod volume is a `Logical construct`. It references the actual storage which in located on the host, cloud storage or other backends storage system.
+
+![Relation between Pods, Volumes and Various Storage Mount Types](https://uploads.teachablecdn.com/attachments/ufY9xBDLSoOfq3odz2Yo_volume-intro-01.gif)
+
+## Volume Types
+1. `emptyDir`: Data is stored on the Worker Nodes's filesystem where pod exists. Data is ephemeral and lasts as long as the pod is running. Once the pod is deleted, the data is lost.
+2. `hostPath`: Data is stored in a directory Worker Node's filesystem. The dirctory must exist on the node and it persists as long as the node remains.
+3. `Persistent Volumes (PV)`: Data is stored in external storage resource, which includes:
+    - Cloud Block Storage: Like AWS EBS, Googl cloud persistent disk, Azure Disk. Data persists independently of the pod or node lifecycle.
+    - Object Storage: like S3, GCS, Azure Blob Storage
+    - Network File System (NFS): Data is stored on a network file system like AWS EFS.
+    - Other Storage Solutions: K8s supports external storage solutions like iSCSI, Ceph, GlusterFS, and more.
+
+### Question
+1. Would a pod erroring out, cause `emptyDir` to be deleted?
+
+
+## emptyDir Volume
+
+# Minikube
+```shell
+minikube status
+minikube start --nodes=1 --driver=docker --base-image=gcr.io/k8s-minikube/kicbase:v0.0.50
+
+minikube profile list
+
+kubectl config get-clusters
+kubectl config get-contexts
+```
+
+Get the current context (namespace + cluster + user)
+```shell
+kubectl config current-context
+```
+![alt text](artifacts/images/image.png)
+
+Get all contexts (current context is starred)
+```shell
+kubectl config get-contexts
+```
+![alt text](artifacts/images/image_2.png)
+
+
+```shell
+minikube ip
+kubectl config view | grep server
+kubectl config set-cluster minikube --server=https://127.0.0.1:32776
+
+minikube start --nodes=1 --driver=docker --base-image=gcr.io/k8s-minikube/kicbase:v0.0.50
+minikube addons list
+minikube addons enable dashboard
+
+minikube addons enable dashboard
+minikube addons enable headlamp
+minikube service headlamp -n headlamp
+
+k create token headlamp --duration 48h -n headlamp
+```
+
+Kind Commands
+```shell
+kind create cluster --image kindest/node:v1.37.0 --config ~/kind-kube-config-v1alpha4.yaml
+kind delete cluster --name kind-cluster
+```
+
+# [Pod](https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#Pod)
+Pod is a collection of containers that can run on a host.
+
+```yaml
+apiVersion: Schema Version for the K8s Object. Servers use this to validate & understand the manifest, while rejecting unrecongized values.
+kind: K8S Object type. REST resource this object represents.
+metadta: Object Metadata
+    name: Unique name for the resource in namespace.
+    namespace: Namespace to create the respurce in.
+    labels: Key-value map used to organize and categorize (scope and select) objects
+    annotations:
+spec: Here we specify the desired behanior of the pod.
+```
