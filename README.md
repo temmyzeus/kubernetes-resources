@@ -39,11 +39,32 @@ The volume storage location depends on the volume type:
     - Network File System (NFS): Data is stored on a network file system like AWS EFS.
     - Other Storage Solutions: K8s supports external storage solutions like iSCSI, Ceph, GlusterFS, and more.
 
+## emptyDir Volume
+- Created in host(worker node's) filesystem when the pod is assigned to a node.
+- Temporary and lifecycle is tied to the pod's lifecycle
+- Used where storage is tightly coupled with the pod.
+
+```shell
+k get pods -n learn-k8s
+k describe pod/webserver-deployment-695d9548f4-f9cw4 -n learn-k8s | grep volume
+
+k exec -it webserver-deployment-695d9548f4-f9cw4 -c webserver -n learn-k8s -- ls /var/log/nginx
+k exec -it webserver-deployment-695d9548f4-f9cw4 -c log-reader -n learn-k8s -- ls /webserver-logs
+k exec -it webserver-deployment-5fc646fc96-cftht -n learn-k8s -c log-reader -- tail -f /webserver-logs/error.log
+k exec -it webserver-deployment-5fc646fc96-cftht -n learn-k8s -c webserver -- tail -f /var/log/nginx/error.log
+```
+
+## hostPath Volume
+We can use the `hostPath` volume type when multiple pods on same host (worker node) need to share data.
+
+- Allows pods to access files on the host node's filesystem.
+- The data remains accessible as long as the pod is on the same node.
+- If the pod is deleted and recreated on the same node, it can still access the data.
+- Same hostPath directory can be used by multiple pods on the same node only.
+- If the pod is rescheduled to a different worker node, it cannot access the original hostPath volume because it is specific to the initial worker node.
+
 ### Question
 1. Would a pod erroring out, cause `emptyDir` to be deleted?
-
-
-## emptyDir Volume
 
 # Minikube
 ```shell

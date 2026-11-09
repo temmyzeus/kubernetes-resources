@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webserver-deployment
+  namespace: learn-k8s
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webserver
+  template:
+    metadata:
+      labels:
+        app: webserver
+    spec:
+      containers:
+        - name: webserver
+          image: nginx:latest
+          volumeMounts:
+            - name: nginx-logs
+              mountPath: /var/log/nginx
+        - name: log-reader
+          image: busybox:latest
+          command: ["/bin/sh", "-c", "tail -f /webserver-logs/access.log /webserver-logs/error.log"]
+          volumeMounts:
+            - name: nginx-logs
+              mountPath: /webserver-logs
+      volumes:
+        - name: nginx-logs
+          emptyDir: {}
