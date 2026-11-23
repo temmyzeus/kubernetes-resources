@@ -39,7 +39,7 @@ The volume storage location depends on the volume type:
     - Network File System (NFS): Data is stored on a network file system like AWS EFS.
     - Other Storage Solutions: K8s supports external storage solutions like iSCSI, Ceph, GlusterFS, and more.
 
-## emptyDir Volume
+## [emptyDir Volume](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir)
 - Created in host(worker node's) filesystem when the pod is assigned to a node.
 - Temporary and lifecycle is tied to the pod's lifecycle
 - Used where storage is tightly coupled with the pod.
@@ -54,7 +54,7 @@ k exec -it webserver-deployment-5fc646fc96-cftht -n learn-k8s -c log-reader -- t
 k exec -it webserver-deployment-5fc646fc96-cftht -n learn-k8s -c webserver -- tail -f /var/log/nginx/error.log
 ```
 
-## hostPath Volume
+## [hostPath Volume](https://kubernetes.io/docs/concepts/storage/volumes/#hostpath)
 We can use the `hostPath` volume type when multiple pods on same host (worker node) need to share data.
 
 - Allows pods to access files on the host node's filesystem.

@@ -9,6 +9,7 @@ metadata:
     app.kubernetes.io/name: task1
 # https://kubernetes.io/docs/reference/kubernetes-api/core/pod-v1/#PodSpec
 spec:
+  restartPolicy: OnFailure
   containers:
     - name: task1
       image: temmyzeus/generic-images:distributed-core-v1

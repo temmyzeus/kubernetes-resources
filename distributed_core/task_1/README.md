@@ -1,4 +1,4 @@
-### Commands Uses
+### Commands Used
 
 ```shell
 docker build --tag temmyzeus/generic-images:distributed-core-v1 .
