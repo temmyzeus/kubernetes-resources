@@ -102,6 +102,7 @@ minikube addons enable dashboard
 minikube addons enable dashboard
 minikube addons enable headlamp
 minikube service headlamp -n headlamp
+minikube service list
 
 k create token headlamp --duration 48h -n headlamp
 ```
@@ -125,3 +126,52 @@ metadta: Object Metadata
     annotations:
 spec: Here we specify the desired behanior of the pod.
 ```
+
+
+```
+kubectl rollout history deploy/postgres-deployment -n distributed-core\
+
+kubectl rollout restart deploy/postgres-deployment -n distributed-core
+
+kubectl rollout status deploy/postgres-deployment -n distributed-core
+```
+
+# Persistent Volume (PV)
+A Persistent Volume (PV) is a storage resource provisioned manually by an Administrator or dynamically by a `StorageClass`. A PV is very similar to a node, because:
+- Node and PV are cluster-level resources, that exist independently of workloads or pods.
+- A pod consumes a node CPU & memory, while a PVC consume a PV storage capacity and access modes.
+
+Before creating a PV, ask this questions:
+1. Where is my cluster running? (Cloud, On-Premise, Hybrid)
+2. Does the data need to survive losing a node?
+
+# Storage Class
+A StorageClass is a cluster-level resource that defines how a Persistent Volume (PV) is dynamically created.
+Storage Class ia a template defining how a PV should be created, including the provisioner type and parameters for the provisioner.
+
+#### How Static Volume Provisioning Works
+![Static Volume Provisioning](https://uploads.teachablecdn.com/attachments/fip0jeghTPG16D1HpNsA_static-pv-1.gif)
+
+#### How Dynamic Volume Provisioning Works
+![Dynamic Volume Provisioning](https://uploads.teachablecdn.com/attachments/cEan8G7FRM2ySOUlAys4_dynamic.gif)
+
+
+```yaml
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: db-storage
+  namespace: learning-k8s
+provisioner: Indicates the type of provisioner to create the PV.
+parameters: Hold the paramaters for the provisioner.
+  type: gp2
+  fsType: ext4
+```
+
+## Provisioner
+A provisioner is a plugin that is responsible for creating a Persistent Volume (PV) in response to a PersistentVolumeClaim (PVC).
+It is a software component that runs in the Kubernetes cluster as a `Pod` or a `Deployment`.
+
+## CSI Drivers (Container Storage Interface)
+The Container Storage Interface (CSI) is a standard framework interface provided by K8s enabling storage vendors to create plugins a.k.a CSI Drivers for kubernetes that is compatible with their platform. These CSI Drivers manage the entire lifecycle of the storage volumes, i.e. creation, attachment, mounting, and deletion of the storage volumes. 
+![CSI Drivers and Storage Volumes relationship](https://uploads.teachablecdn.com/attachments/YQ1hZ3UxTNqCWD0YHtAl_csi-driver-1.gif)

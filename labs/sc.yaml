@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: labs
+  labels:
+    name: labs
+    environment: development
+---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: disecting-storage-class
+  namespace: labs
+provisioner: rancher.io/local-path
+parameters:
+  nodePath: /data/ssd
+  pathPattern: "{{ .PVC.Namespace }}/{{ .PVC.Name }}/"
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: false
+reclaimPolicy: Delete
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: disecting-pvc
+  namespace: labs
+spec:
+  resources:
+    requests:
+      storage: 5Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: disecting-storage-class
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: disecting-deployment
+  namespace: labs
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: disecting
+  template:
+    metadata:
+      labels:
+        app: disecting
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          resources:
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          volumeMounts:
+            - name: rancher-local-volume
+              mountPath: /home/rancher
+      volumes:
+        - name: rancher-local-volume
+          persistentVolumeClaim:
+            claimName: disecting-pvc
