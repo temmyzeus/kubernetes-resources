@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: postgres-db
+  namespace: distributed-core
+  labels:
+    app: postgres-db
+    environment: production
+spec:
+  restartPolicy: OnFailure
+  containers:
+    - name: postgres-db
+      image: postgres:19.0
+      resources:
+        limits:
+          memory: "128Mi"
+          cpu: "500m"
+      env:
+        - name: POSTGRES_USER
+          value: "postgres"
+        - name: POSTGRES_PASSWORD
+          value: "postgres_pwd"
+      ports:
+        - name: postgres-client
+          containerPort: 5432

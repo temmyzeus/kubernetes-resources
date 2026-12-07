@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-deployment
+  namespace: distributed-core
+  labels:
+    app: postgres-db
+    environment: production
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      created-by: postgres-deployment
+  template:
+    metadata:
+      labels:
+        created-by: postgres-deployment
+    spec:
+      containers:
+        - name: postgres-db
+          image: postgres:19.0
+          resources:
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          env:
+            - name: POSTGRES_USER
+              value: "postgres"
+            - name: POSTGRES_PASSWORD
+              value: "postgres_pwd"
+          ports:
+            - name: postgres-client
+              containerPort: 5432
